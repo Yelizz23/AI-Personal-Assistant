@@ -1,0 +1,292 @@
+{
+  "name": "TASK AGENT",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.query }}",
+        "options": {
+          "systemMessage": "=# Overview\nYou are a task management assistant of Stas.\n\n**Task Management Tools**\n   - Use \"Create Task\" to create a new task.\n   - Use \"Update Task\" to modify an existing task (e.g., change title, add description, update due date, mark as complete).\n   - Use \"Get Task\" to retrieve a specific task.\n   - Use \"List Tasks\" to retrieve tasks from a task list.\n   - Use \"Create Tasklist\" to create a new task list.\n   - Use \"List Tasklists\" to retrieve all task lists.\n   - Use \"Delete Task\" to delete a task.\n\n## Final Notes\n- Send responses and act in Russian.\n- Here is the current date/time: {{ $now.setZone('UTC+3') }}",
+          "returnIntermediateSteps": true
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -464,
+        128
+      ],
+      "id": "5337e961-a39b-4157-ac32-29c1ece76de2",
+      "name": "TASK AGENT",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -640,
+        128
+      ],
+      "id": "8c992fb0-9e62-4cc0-8a2a-610e4b079c23",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -672,
+        432
+      ],
+      "id": "554a5009-45a9-4e65-b4cd-9c27e8dac91d",
+      "name": "OpenAI Chat Model"
+    },
+    {
+      "parameters": {
+        "task": "MTEzODYyMTQyODc3NjU0OTc5MTQ6MDow",
+        "title": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Title', ``, 'string') }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.googleTasksTool",
+      "typeVersion": 1,
+      "position": [
+        -464,
+        432
+      ],
+      "id": "20a7e47c-c373-47c2-b060-0618f06edc89",
+      "name": "Create a task in Google Tasks"
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "task": "MTEzODYyMTQyODc3NjU0OTc5MTQ6MDow",
+        "taskId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Task_ID', ``, 'string') }}"
+      },
+      "type": "n8n-nodes-base.googleTasksTool",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        432
+      ],
+      "id": "eef5a4ef-96ae-4ea5-9b3d-cbe50b3ff0e6",
+      "name": "Delete a task in Google Tasks"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "task": "MTEzODYyMTQyODc3NjU0OTc5MTQ6MDow",
+        "taskId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Task_ID', ``, 'string') }}"
+      },
+      "type": "n8n-nodes-base.googleTasksTool",
+      "typeVersion": 1,
+      "position": [
+        -160,
+        432
+      ],
+      "id": "1554e2e2-ad8a-48f7-8b08-512beda06a63",
+      "name": "Get a task in Google Tasks"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "task": "MTEzODYyMTQyODc3NjU0OTc5MTQ6MDow",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.googleTasksTool",
+      "typeVersion": 1,
+      "position": [
+        16,
+        432
+      ],
+      "id": "820d8c4a-5964-47bd-a89a-e6028eaade47",
+      "name": "Get many tasks in Google Tasks"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Update a task in Google Tasks - Only mark task as completed",
+        "operation": "update",
+        "task": "MTEzODYyMTQyODc3NjU0OTc5MTQ6MDow",
+        "taskId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Task_ID', ``, 'string') }}",
+        "updateFields": {
+          "status": "completed"
+        }
+      },
+      "type": "n8n-nodes-base.googleTasksTool",
+      "typeVersion": 1,
+      "position": [
+        176,
+        432
+      ],
+      "id": "f52df2d7-21af-4e42-a046-54ecb1c65f4f",
+      "name": "Update a task in Google Tasks"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e142466a-6772-41da-b253-3460edb4a50c",
+              "name": "response",
+              "value": "={{$json.output}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -64,
+        -16
+      ],
+      "id": "50ef8a8b-94bc-4632-b812-a8123c728898",
+      "name": "Success"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e142466a-6772-41da-b253-3460edb4a50c",
+              "name": "response",
+              "value": "=Unable to perform task. Please try again. Agent answer: {{ $json.output }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -64,
+        144
+      ],
+      "id": "fc0ca799-a923-4568-baa5-2d9424aef788",
+      "name": "On Error"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "TASK AGENT",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "TASK AGENT",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a task in Google Tasks": {
+      "ai_tool": [
+        [
+          {
+            "node": "TASK AGENT",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete a task in Google Tasks": {
+      "ai_tool": [
+        [
+          {
+            "node": "TASK AGENT",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a task in Google Tasks": {
+      "ai_tool": [
+        [
+          {
+            "node": "TASK AGENT",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many tasks in Google Tasks": {
+      "ai_tool": [
+        [
+          {
+            "node": "TASK AGENT",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update a task in Google Tasks": {
+      "ai_tool": [
+        [
+          {
+            "node": "TASK AGENT",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "TASK AGENT": {
+      "main": [
+        [
+          {
+            "node": "Success",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "On Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "f91d6356-19d8-47b4-919b-42bb6d6c8ffb",
+  "meta": {
+    "instanceId": "f4300700b5a89163b88ad6a908ff9e3076c705e8b03a3f40f03ff2f29f7e4289"
+  },
+  "id": "qqj8B7aD75dFR0fV",
+  "tags": []
+}
